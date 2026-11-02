@@ -4693,6 +4693,50 @@ j in DB.T_BATCHDTL on i.AUTONO equals (j.AUTONO)
                 }
             }
         }
+        public ActionResult Update_ORDDOCNO(TransactionOutIssProcess VE)
+        {
+            Cn.getQueryString(VE);
+            string ContentFlg = "";
+            ImprovarDB DB = new ImprovarDB(Cn.GetConnectionString(), CommVar.CurSchema(UNQSNO).ToString());
+            ImprovarDB DBF = new ImprovarDB(Cn.GetConnectionString(), CommVar.FinSchema(UNQSNO));
+            string sql = "";
+            OracleConnection OraCon = new OracleConnection(Cn.GetConnectionString());
+            OraCon.Open();
+            OracleCommand OraCmd = OraCon.CreateCommand();
+            using (OracleTransaction OraTrans = OraCon.BeginTransaction(IsolationLevel.ReadCommitted))
+            {
+                OraCmd.Transaction = OraTrans;
+                try
+                {
+                    string LOC = CommVar.Loccd(UNQSNO), COM = CommVar.Compcd(UNQSNO), scm1 = CommVar.CurSchema(UNQSNO), scmf = CommVar.FinSchema(UNQSNO);
+                    var schnm = CommVar.CurSchema(UNQSNO);
+                    var fschnm = CommVar.FinSchema(UNQSNO);
+                    var CLCD = CommVar.ClientCode(UNQSNO);
+
+                    int i = 0;
+                    while (i <= VE.TPROGDTL.Count - 1)
+                    {
+                        sql = "update " + schnm + ". t_progmast set ORDAUTONO='" + VE.TPROGDTL[i].ORDAUTONO + "',ORDSLNO='" + VE.TPROGDTL[i].ORDSLNO + "' ";
+                        sql += " where AUTONO='" + VE.T_TXN.AUTONO + "' and slno = '" + VE.TPROGDTL[i].SLNO + "' ";
+                        OraCmd.CommandText = sql; OraCmd.ExecuteNonQuery();
+                        i++;
+                    }
+                    ModelState.Clear();
+                    OraTrans.Commit();
+                    OraTrans.Dispose();
+                    ContentFlg = "1";
+                    return Content(ContentFlg);
+                }
+                catch (Exception ex)
+                {
+                    OraTrans.Rollback();
+                    OraTrans.Dispose();
+                    Cn.SaveException(ex, "");
+                    return Content(ex.Message + ex.InnerException);
+                }
+            }
+
+        }
 
     }
 }

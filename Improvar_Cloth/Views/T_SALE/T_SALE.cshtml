@@ -1047,6 +1047,46 @@
     }
 }
 </script>
+<script>
+    function Edit_ORDDOCNO()
+    {
+        debugger;
+        $(".addorddocno input").attr("readonly", false);
+        $(".Help_image_button_grid").show();
+        $("#edit_ORDDOCNO").hide();
+        $("#update_ORDDOCNO").show();
+        $("#cancel_ORDDOCNO").show();
+        $("#update_ORDDOCNO").prop("disabled", false);
+    }
+    function Cancel_ORDDOCNO()
+    {
+        location.reload();
+    }
+    function Update_ORDDOCNO()
+    {
+        debugger;
+        $.ajax({
+            type: 'post',
+            beforesend: $("#WaitingMode").show(),
+            url: "@Url.Action("Update_ORDDOCNO", PageControllerName)",
+            data: $('form').serialize(),
+            success: function (result) {
+                $("#WaitingMode").hide();
+                if (result == "1") {
+                    msgSuccess1("Update Successfully !");
+                }
+                else {
+                    msgWarning(result);
+                }
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $("#WaitingMode").hide();
+                msgError(XMLHttpRequest.responseText);
+                $("body span h1").remove(); $("#msgbody_error style").remove();
+            }
+        });
+    }
+</script>
 @using (Html.BeginForm())
 {
     if (Model.DefaultView == true)
@@ -1103,6 +1143,7 @@
         <input type="hidden" id="UpDateTransporter" value="N" />
         <input type="hidden" id="withoutamtdatasave" value="" />
         <input type="hidden" id="partygenleglinkcd" value="D,C" />
+        <input type="hidden" id="UpDateORDDOCNO" value="N" />
         <input type="hidden" id="partygenlegcap" value="Party Gen.Leder" />
         <input type="hidden" id="expgenleglinkcd" value="O" />
         <input type="hidden" id="expgenlegcap" value="Gen.Ledger *" />
@@ -2994,6 +3035,14 @@
                                 </div>
                             }
                         </div>
+                        @if (Model.DefaultAction == "V" && Model.MENU_PARA == "SBPCK" && Model.T_CNTRL_HDR.CANCEL != "Y")
+                        {
+                            <div class="col-md-1" style="width:auto;">
+                                <input type="button" class="btn btn-info" style="margin-top: 2px;padding: 2px 7px 1px 7px;" name="Update Order No" id="edit_ORDDOCNO" value="Update Order No" title="Click to Update Order No button for edit Order no" onclick="Edit_ORDDOCNO()" />
+                                <input type="button" class="btn btn-success" style="margin-top: 2px;padding: 2px 7px 1px 7px;display:none" name="update" id="update_ORDDOCNO" value="Update" title="Click to Update Order No" disabled onclick="Update_ORDDOCNO()" />
+                                <input type="button" class="btn btn-danger" style="margin-top: 2px;padding: 2px 7px 1px 7px;display:none" name="cancel" id="cancel_ORDDOCNO" value="Cancel" title="Click to Cancel" onclick="Cancel_ORDDOCNO()" />
+                            </div>
+                        }
                     </div>
                     <div id="DetailTab" class="tab-pane fade" style="margin-top: 10px;margin-left: 11px;">
                         <div class="row" style="margin-top: 11px;background-color:#c4b9b9;border:5px groove;">

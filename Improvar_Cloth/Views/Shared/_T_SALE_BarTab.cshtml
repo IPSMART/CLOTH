@@ -293,7 +293,7 @@
                                                 }
                                                 @if (Model.MENU_PARA == "SB")
                                                 {
-                                                    @Html.HiddenFor(model => model.TBATCHDTL[i].ORDAUTONO, new { id = "B_ORDAUTONO_" + i })
+                                                    @Html.HiddenFor(model => model.TBATCHDTL[i].ORDAUTONO, new { id = "B_B_ORDAUTONO_" + i })
                                                     @Html.HiddenFor(model => model.TBATCHDTL[i].ORDSLNO, new { id = "B_ORDSLNO_" + i })
 
                                                 }
@@ -558,9 +558,15 @@
 
                                             @if (Model.MENU_PARA == "SBPCK" || Model.MENU_PARA == "PB" || Model.MENU_PARA == "REC" || Model.MENU_PARA == "OP" || Model.MENU_PARA == "OTH" || Model.MENU_PARA == "PJRC" || Model.MENU_PARA == "SBEXP")
                                             {
-                                                <td class="">
-                                                    @Html.EditorFor(model => Model.TBATCHDTL[i].ORDDOCNO, new { htmlAttributes = new { id = "B_ORDDOCNO_" + i, @class = " atextBoxFor", @TabIndex = -1, @readonly = "readonly" } })
-                                                    @Html.HiddenFor(model => model.TBATCHDTL[i].ORDAUTONO, new { id = "B_ORDAUTONO_" + i })
+                                                <td class="addorddocno">
+                                                    @Html.TextBoxFor(model => Model.TBATCHDTL[i].ORDDOCNO, new
+                                               {
+                                                   id = "B_B_ORDDOCNO_" + i,
+                                                   onkeydown = "GetHelpBlur('" + @Url.Action("GetOrdNoDetails", "T_SALE") + "','Order Details','" + "B_B_ORDDOCNO_" + i + "','" + "B_B_ORDDOCNO_" + i + "=ORDDOCNO=0/" + "B_B_ORDAUTONO_" + i + "=AUTONO=3/" + "B_ORDSLNO_" + i + "=SLNO=2/" + "B_ORDDOCDT_" + i + "=ORDDOCDT=1');", @class = " atextBoxFor textbox_image", @readonly = "readonly",
+                                                   onblur = "GetHelpBlur('" + @Url.Action("GetOrdNoDetails", "T_SALE") + "','Order Details','" + "B_B_ORDDOCNO_" + i + "','" + "B_B_ORDDOCNO_" + i + "=docno=0/" + "B_B_ORDAUTONO_" + i + "=autono=4/" + "B_ORDSLNO_" + i + "=SLNO=2/" + "B_ORDDOCDT_" + i + "=docdt=1','" + "B_ORDSLNO_" + i + "');"
+                                               })
+                                                    <img src="~/Image/search.png" width="20px" height="20px" class="Help_image_button_grid" id="help_Orddocno_" title="Help" onmousedown="GetHelpBlur('@Url.Action("GetOrdNoDetails", "T_SALE")','Order Details','B_B_ORDDOCNO_@i','B_B_ORDDOCNO_@i=ORDDOCNO=0/B_B_ORDAUTONO_@i=AUTONO=3/B_ORDSLNO_@i=SLNO=2/B_ORDDOCDT_@i=ORDDOCDT=1')" />
+                                                    @Html.HiddenFor(model => model.TBATCHDTL[i].ORDAUTONO, new { id = "B_B_ORDAUTONO_" + i })
                                                 </td>
                                                 <td class="">
                                                     @Html.EditorFor(model => Model.TBATCHDTL[i].ORDSLNO, new { htmlAttributes = new { id = "B_ORDSLNO_" + i, @class = " atextBoxFor", @TabIndex = -1, @readonly = "readonly" } })

@@ -8118,7 +8118,7 @@ namespace Improvar.Controllers
             Cn.getQueryString(VE);
             ImprovarDB DB = new ImprovarDB(Cn.GetConnectionString(), CommVar.CurSchema(UNQSNO).ToString());
             ImprovarDB DB1 = new ImprovarDB(Cn.GetConnectionString(), CommVar.CurSchema(UNQSNO));
-            string sql = "";
+            string sql = "", sql1 = "";
             OracleConnection OraCon = new OracleConnection(Cn.GetConnectionString());
             OraCon.Open();
             OracleCommand OraCmd = OraCon.CreateCommand();
@@ -8129,11 +8129,14 @@ namespace Improvar.Controllers
                 {
                     string LOC = CommVar.Loccd(UNQSNO), COM = CommVar.Compcd(UNQSNO), scm1 = CommVar.CurSchema(UNQSNO), scmf = CommVar.FinSchema(UNQSNO);
                     string ContentFlg = "";
-                    var schnm = CommVar.CurSchema(UNQSNO);
+                    var schnm = CommVar.CurSchema(UNQSNO); var fschnm = CommVar.FinSchema(UNQSNO);
 
                     sql = "update " + schnm + ".T_TXNOTH set DOCREM = '" + VE.T_TXNOTH.DOCREM + "', PAYTERMS = '" + VE.T_TXNOTH.PAYTERMS + "'  "
                     + " where  AUTONO='" + VE.T_TXN.AUTONO + "'   ";
                     OraCmd.CommandText = sql; OraCmd.ExecuteNonQuery();
+
+                    sql1 = "update " + fschnm + ".T_VCH_BL set BLREM = '" + VE.T_TXNOTH.DOCREM + "' where  AUTONO='" + VE.T_TXN.AUTONO + "'   ";
+                    OraCmd.CommandText = sql1; OraCmd.ExecuteNonQuery();
 
                     ModelState.Clear();
                     OraTrans.Commit();
@@ -8229,6 +8232,87 @@ namespace Improvar.Controllers
             }
             return prodgrpgstper;
         }
+        public ActionResult GetOrdNoDetails(string val, string code)
+        {
+            var UNQSNO = Cn.getQueryStringUNQSNO();
+            string COM = CommVar.Compcd(UNQSNO), LOC = CommVar.Loccd(UNQSNO), scm = CommVar.CurSchema(UNQSNO);
+            DataTable tbl = new DataTable();
+            string sql = "select distinct A.AUTONO, b.docno, TO_CHAR(b.docdt, 'DD/MM/YYYY') as docdt, A.SLNO, c.PREFNO ";
+            sql += "from  " + scm + ".T_SORDDTL a, " + scm + ".T_CNTRL_HDR b, " + scm + ".T_SORD c ";
+            sql += "where A.AUTONO = B.AUTONO(+) and b.doccd = 'SSORD' and A.AUTONO = C.AUTONO(+) ";
+            if (val.retStr() != "") sql += "and b.docno = '" + val + "'";
+            if (code.retStr() != "") sql += "and a.slno = '" + code + "'";
+            tbl = masterHelp.SQLquery(sql);
 
+            if (val.retStr() == "" || tbl.Rows.Count > 1)
+            {
+                System.Text.StringBuilder SB = new System.Text.StringBuilder();
+                for (int i = 0; i <= tbl.Rows.Count - 1; i++)
+                {
+                    SB.Append("<tr><td>" + tbl.Rows[i]["docno"].retStr() + "</td><td>" + tbl.Rows[i]["docdt"].retDateStr() + " </td><td>"
+                    + tbl.Rows[i]["SLNO"].retStr() + " </td><td>" + tbl.Rows[i]["PREFNO"].retStr() + " </td><td>" + tbl.Rows[i]["AUTONO"].retStr() + " </td></tr>");
+                }
+                var hdr = "Order Doc.No." + Cn.GCS() + "Order Date." + Cn.GCS() + "Sl.No." + Cn.GCS() + "P.Ref.No" + Cn.GCS() + "Autono";
+                return PartialView("_Help2", masterHelp.Generate_help(hdr, SB.ToString(), "4"));
+            }
+            else
+            {
+                if (tbl.Rows.Count > 0)
+                {
+                    string str = masterHelp.ToReturnFieldValues("", tbl);
+                    return Content(str);
+                }
+                else
+                {
+                    return Content("Order Number is not Found!!");
+                }
+            }
+        }
+        public ActionResult Update_ORDDOCNO(TransactionSaleEntry VE)
+        {
+            Cn.getQueryString(VE);
+            string ContentFlg = ChildRecordCheck(VE.T_TXN.AUTONO, "Y");
+            if (ContentFlg != "") return Content(ContentFlg);
+            ImprovarDB DB = new ImprovarDB(Cn.GetConnectionString(), CommVar.CurSchema(UNQSNO).ToString());
+            ImprovarDB DBF = new ImprovarDB(Cn.GetConnectionString(), CommVar.FinSchema(UNQSNO));
+            string sql = "";
+            OracleConnection OraCon = new OracleConnection(Cn.GetConnectionString());
+            OraCon.Open();
+            OracleCommand OraCmd = OraCon.CreateCommand();
+            using (OracleTransaction OraTrans = OraCon.BeginTransaction(IsolationLevel.ReadCommitted))
+            {
+                OraCmd.Transaction = OraTrans;
+                try
+                {
+                    string LOC = CommVar.Loccd(UNQSNO), COM = CommVar.Compcd(UNQSNO), scm1 = CommVar.CurSchema(UNQSNO), scmf = CommVar.FinSchema(UNQSNO);
+                    ContentFlg = "";
+                    var schnm = CommVar.CurSchema(UNQSNO);
+                    var fschnm = CommVar.FinSchema(UNQSNO);
+                    var CLCD = CommVar.ClientCode(UNQSNO);
+
+                    int i = 0;
+                    while (i <= VE.TBATCHDTL.Count - 1)
+                    {
+                        sql = "update " + schnm + ". t_batchdtl set ORDAUTONO='" + VE.TBATCHDTL[i].ORDAUTONO + "',ORDSLNO='" + VE.TBATCHDTL[i].ORDSLNO + "' ";
+                        sql += " where AUTONO='" + VE.T_TXN.AUTONO + "' and slno = '" + VE.TBATCHDTL[i].SLNO + "' ";
+                        OraCmd.CommandText = sql; OraCmd.ExecuteNonQuery();
+                        i++;
+                    }
+                    ModelState.Clear();
+                    OraTrans.Commit();
+                    OraTrans.Dispose();
+                    ContentFlg = "1";
+                    return Content(ContentFlg);
+                }
+                catch (Exception ex)
+                {
+                    OraTrans.Rollback();
+                    OraTrans.Dispose();
+                    Cn.SaveException(ex, "");
+                    return Content(ex.Message + ex.InnerException);
+                }
+            }
+
+        }
     }
 }

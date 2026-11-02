@@ -17,13 +17,15 @@
                     <table id="_T_SalPur_PENDING_GRID" class="resizable table-striped" cellpadding="0px" cellspacing="0px" style="width:1124px;">
                         <thead>
                             <tr class="sticky-header" style="height:20px;">
-                                <th class="" style="width: 50px;">Invoice Code</th>
-                                <th class="" style="width: 150px;">Invoice Number</th>
-                                <th class="" style="width: 100px;">Invoice Date</th>
+                                @*<th class="" style="width: 50px;">Invoice Code</th>*@
+                                <th class="" style="width: 120px;">P.Slip Number</th>
+                                <th class="" style="width: 100px;">P.Slip Date</th>
                                 <th class="" >Subledger</th>
                                 <th class="" style="width: 150px;">Invoice Made On</th>
                                 <th class="" style="width: 150px;">Invoice Made By ID</th>
-                                <th style="width:300px;">Invoice Made By Name</th>
+                                <th style="">Invoice Made By Name</th>
+                                <th class="" style="width: 120px;">Bill Number</th>
+                                <th class="" style="width: 100px;">Bill Date</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -32,12 +34,14 @@
                                 for (int i = 0; i <= Model.TSORDDTL_SEARCHPANEL.Count - 1; i++)
                                 {
                                     <tr style="font-size:12px; font-weight:bold;">
-                                        <td class="">
+                                        @*<td class="">
                                             @Html.TextBoxFor(model => Model.TSORDDTL_SEARCHPANEL[i].DOCCD, new { id = "SP_DOCCD_" + i, onclick = "SelectInvoiceNumber(SP_AUTONO_" + i + ".value,SP_DOCCD_" + i + ".value);", @class = " atextBoxFor ", maxlength = 5, @TabIndex = -1, @readonly = "readonly" })
-                                            @Html.HiddenFor(model => Model.TSORDDTL_SEARCHPANEL[i].AUTONO, new { id = "SP_AUTONO_" + i })
-                                        </td>
+                                            
+                                        </td>*@
                                         <td class="">
                                             @Html.TextBoxFor(model => Model.TSORDDTL_SEARCHPANEL[i].DOCNO, new { id = "SP_DOCNO_" + i, onclick = "SelectInvoiceNumber(SP_AUTONO_" + i + ".value,SP_DOCCD_" + i + ".value);", @class = " atextBoxFor ", maxlength = 6, @TabIndex = -1, @readonly = "readonly" })
+                                            @Html.HiddenFor(model => Model.TSORDDTL_SEARCHPANEL[i].AUTONO, new { id = "SP_AUTONO_" + i })
+                                            @Html.HiddenFor(model => Model.TSORDDTL_SEARCHPANEL[i].DOCCD, new { id = "SP_DOCCD_" + i })
                                         </td>
                                         <td class="">
                                             @Html.EditorFor(model => Model.TSORDDTL_SEARCHPANEL[i].DOCDT, new { htmlAttributes = new { id = "SP_DOCDT_" + i, onclick = "SelectInvoiceNumber(SP_AUTONO_" + i + ".value,SP_DOCCD_" + i + ".value);", @class = " atextBoxFor ", maxlength = 10, @TabIndex = -1, @readonly = "readonly" } })
@@ -53,6 +57,12 @@
                                         </td>
                                         <td class="">
                                             @Html.EditorFor(model => Model.TSORDDTL_SEARCHPANEL[i].SB_MADEBY_NAME, new { htmlAttributes = new { id = "SP_SB_MADEBY_NAME_" + i, onclick = "SelectInvoiceNumber(SP_AUTONO_" + i + ".value,SP_DOCCD_" + i + ".value);", @class = " atextBoxFor ", maxlength = 50, @TabIndex = -1, @readonly = "readonly" } })
+                                        </td>
+                                        <td class="">
+                                            @Html.TextBoxFor(model => Model.TSORDDTL_SEARCHPANEL[i].BILLNO, new { id = "SP_BILLNO_" + i, onclick = "SelectInvoiceNumber(SP_AUTONO_" + i + ".value,SP_DOCCD_" + i + ".value);", @class = " atextBoxFor ", maxlength = 6, @TabIndex = -1, @readonly = "readonly" })
+                                        </td>
+                                        <td class="">
+                                            @Html.EditorFor(model => Model.TSORDDTL_SEARCHPANEL[i].BILLDT, new { htmlAttributes = new { id = "SP_BILLDT_" + i, onclick = "SelectInvoiceNumber(SP_AUTONO_" + i + ".value,SP_DOCCD_" + i + ".value);", @class = " atextBoxFor ", maxlength = 10, @TabIndex = -1, @readonly = "readonly" } })
                                         </td>
                                     </tr>
                                 }
