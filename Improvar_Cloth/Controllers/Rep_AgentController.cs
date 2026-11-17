@@ -461,9 +461,10 @@ namespace Improvar.Controllers
                             if (selagslcd.retStr() != "") sql += " and h.agslcd in(" + selagslcd + ") " + Environment.NewLine;
 
                             sql += "group by a.autono, nvl(f.grpnm, f.itgrpnm), e.itamt,c.slcd,h.agslcd " + Environment.NewLine;
-                            sql += " order by autono " + Environment.NewLine;
                         }
                     }
+                    sql += " order by autono " + Environment.NewLine;
+
                     tblgrp = MasterHelp.SQLquery(sql);
                     tblgrp.Columns.Add("payamt", typeof(double));
                     var autonos = new HashSet<string>(tbl.AsEnumerable().Select(r => r["autono"].ToString()));

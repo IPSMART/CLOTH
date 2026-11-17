@@ -423,60 +423,100 @@ namespace Improvar.Controllers
                             while (tbl.Rows[i]["slcd"].retStr() == slcd)
                             {
                                 string autono = tbl.Rows[i]["autono"].retStr();
-                                
+
                                 while (tbl.Rows[i]["slcd"].retStr() == slcd && tbl.Rows[i]["autono"].retStr() == autono)
                                 {
                                     double progslno = tbl.Rows[i]["slno"].retDbl();
-                                    
+
                                     while (tbl.Rows[i]["slcd"].retStr() == slcd && tbl.Rows[i]["autono"].retStr() == autono && tbl.Rows[i]["slno"].retDbl() == progslno)
                                     {
-                                        if (VE.Checkbox2 == true)
-                                        {
-                                            var ITCD_material_DATA = (from DataRow x in Mtrl.Rows
-                                                                      where x["autono"].retStr() == autono && x["RECPROGSLNO"].retDbl() == progslno
-                                                                      group x by new { ITCD = x["itcd"].retStr(), ITNM = x["itnm"].retStr(), STYLENO = x["styleno"].retStr(), ITREM = x["itrem"].retStr(), MTRLJOBCD = x["MTRLJOBCD"].retStr() } into x
-                                                                      select new
-                                                                      {
-                                                                          itcd = x.Key.ITCD,
-                                                                          itnm = x.Key.STYLENO + x.Key.ITNM,
-                                                                          itrem = x.Key.ITREM,
-                                                                          qnty = x.Sum(s => s["qnty"].retDbl()),
-                                                                          amt = x.Sum(s => s["amt"].retDbl()),
-                                                                          mtrljobcd = x.Key.MTRLJOBCD,
-                                                                          //TWASTGQNTY = x.Sum(s => s["qnty"].retDbl())
-                                                                      }).ToList();
+                                        //if (VE.Checkbox2 == true)//G/DI-00062/26 10/08/2026 ANKANPARK STREET one issue two times receive so same row two time show
+                                        //{
+                                        //    var ITCD_material_DATA = (from DataRow x in Mtrl.Rows
+                                        //                              where x["autono"].retStr() == autono && x["RECPROGSLNO"].retDbl() == progslno
+                                        //                              group x by new { ITCD = x["itcd"].retStr(), ITNM = x["itnm"].retStr(), STYLENO = x["styleno"].retStr(), ITREM = x["itrem"].retStr(), MTRLJOBCD = x["MTRLJOBCD"].retStr() } into x
+                                        //                              select new
+                                        //                              {
+                                        //                                  itcd = x.Key.ITCD,
+                                        //                                  itnm = x.Key.STYLENO + x.Key.ITNM,
+                                        //                                  itrem = x.Key.ITREM,
+                                        //                                  qnty = x.Sum(s => s["qnty"].retDbl()),
+                                        //                                  amt = x.Sum(s => s["amt"].retDbl()),
+                                        //                                  mtrljobcd = x.Key.MTRLJOBCD,
+                                        //                                  //TWASTGQNTY = x.Sum(s => s["qnty"].retDbl())
+                                        //                              }).ToList();
 
-                                            if (ITCD_material_DATA != null)
-                                            {
-                                                tqnt = 0; tisqt = 0;
-                                                foreach (var k in ITCD_material_DATA)
-                                                {
-                                                    string item1 = k.itcd.ToString();
-                                                    string mtrljobcd1 = k.mtrljobcd.ToString();                                                   
+                                        //    if (ITCD_material_DATA != null)
+                                        //    {
+                                        //        tqnt = 0; tisqt = 0;
+                                        //        foreach (var k in ITCD_material_DATA)
+                                        //        {
+                                        //            string item1 = k.itcd.ToString();
+                                        //            string mtrljobcd1 = k.mtrljobcd.ToString();                                                   
 
-                                                    IR.Rows.Add(""); rNo = IR.Rows.Count - 1;
-                                                    //IR.Rows[rNo]["flag"] = "font-style:italic;";
-                                                    IR.Rows[rNo]["docdt"] = tbl.Rows[i]["docdt"].retDateStr();
-                                                    IR.Rows[rNo]["docno"] = tbl.Rows[i]["docno"].retStr();
-                                                    IR.Rows[rNo]["itnm"] = k.itcd.retStr();
-                                                    IR.Rows[rNo]["Styleno"] = k.itnm.retStr();
-                                                    IR.Rows[rNo]["qnty"] = k.qnty.retStr();
-                                                    IR.Rows[rNo]["itremarks"] = k.itrem.retStr();
-                                                    double rt = (from DataRow a in tblprccd.Rows where a["itcd"].retStr() == item1 && a["mtrljobcd"].retStr() == mtrljobcd1 select a["rate"].retDbl()).FirstOrDefault();
-                                                    if (showValue == true) IR.Rows[rNo]["issamt"] = (k.qnty * rt).retDbl().toRound();
+                                        //            IR.Rows.Add(""); rNo = IR.Rows.Count - 1;
+                                        //            //IR.Rows[rNo]["flag"] = "font-style:italic;";
+                                        //            IR.Rows[rNo]["docdt"] = tbl.Rows[i]["docdt"].retDateStr();
+                                        //            IR.Rows[rNo]["docno"] = tbl.Rows[i]["docno"].retStr();
+                                        //            IR.Rows[rNo]["itnm"] = k.itcd.retStr();
+                                        //            IR.Rows[rNo]["Styleno"] = k.itnm.retStr();
+                                        //            IR.Rows[rNo]["qnty"] = k.qnty.retStr();
+                                        //            IR.Rows[rNo]["itremarks"] = k.itrem.retStr();
+                                        //            double rt = (from DataRow a in tblprccd.Rows where a["itcd"].retStr() == item1 && a["mtrljobcd"].retStr() == mtrljobcd1 select a["rate"].retDbl()).FirstOrDefault();
+                                        //            if (showValue == true) IR.Rows[rNo]["issamt"] = (k.qnty * rt).retDbl().toRound();
 
-                                                    tqnt += k.qnty;
-                                                    tisqt += (k.qnty * rt).retDbl().toRound();
-                                                }
-                                            }
-                                        }
+                                        //            tqnt += k.qnty;
+                                        //            tisqt += (k.qnty * rt).retDbl().toRound();
+                                        //        }
+                                        //    }
+                                        //}
                                         i++;
                                         if (i > maxR) break;
+                                    }
+                                    if (VE.Checkbox2 == true)
+                                    {
+                                        var ITCD_material_DATA = (from DataRow x in Mtrl.Rows
+                                                                  where x["autono"].retStr() == autono && x["RECPROGSLNO"].retDbl() == progslno
+                                                                  group x by new { ITCD = x["itcd"].retStr(), ITNM = x["itnm"].retStr(), STYLENO = x["styleno"].retStr(), ITREM = x["itrem"].retStr(), MTRLJOBCD = x["MTRLJOBCD"].retStr() } into x
+                                                                  select new
+                                                                  {
+                                                                      itcd = x.Key.ITCD,
+                                                                      itnm = x.Key.STYLENO + x.Key.ITNM,
+                                                                      itrem = x.Key.ITREM,
+                                                                      qnty = x.Sum(s => s["qnty"].retDbl()),
+                                                                      amt = x.Sum(s => s["amt"].retDbl()),
+                                                                      mtrljobcd = x.Key.MTRLJOBCD,
+                                                                      //TWASTGQNTY = x.Sum(s => s["qnty"].retDbl())
+                                                                  }).ToList();
+
+                                        if (ITCD_material_DATA != null)
+                                        {
+                                            tqnt = 0; tisqt = 0;
+                                            foreach (var k in ITCD_material_DATA)
+                                            {
+                                                string item1 = k.itcd.ToString();
+                                                string mtrljobcd1 = k.mtrljobcd.ToString();
+
+                                                IR.Rows.Add(""); rNo = IR.Rows.Count - 1;
+                                                //IR.Rows[rNo]["flag"] = "font-style:italic;";
+                                                IR.Rows[rNo]["docdt"] = tbl.Rows[i - 1]["docdt"].retDateStr();
+                                                IR.Rows[rNo]["docno"] = tbl.Rows[i - 1]["docno"].retStr();
+                                                IR.Rows[rNo]["itnm"] = k.itcd.retStr();
+                                                IR.Rows[rNo]["Styleno"] = k.itnm.retStr();
+                                                IR.Rows[rNo]["qnty"] = k.qnty.retStr();
+                                                IR.Rows[rNo]["itremarks"] = k.itrem.retStr();
+                                                double rt = (from DataRow a in tblprccd.Rows where a["itcd"].retStr() == item1 && a["mtrljobcd"].retStr() == mtrljobcd1 select a["rate"].retDbl()).FirstOrDefault();
+                                                if (showValue == true) IR.Rows[rNo]["issamt"] = (k.qnty * rt).retDbl().toRound();
+
+                                                tqnt += k.qnty;
+                                                tisqt += (k.qnty * rt).retDbl().toRound();
+                                            }
+                                        }
                                     }
                                     tqnty += tqnt;
                                     tisamt += tisqt;
                                     if (i > maxR) break;
-                                }                                
+                                }
                                 if (i > maxR) break;
                             }
                             gtqnty += tqnty;

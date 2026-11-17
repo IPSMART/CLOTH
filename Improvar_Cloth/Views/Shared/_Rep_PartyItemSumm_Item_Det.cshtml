@@ -45,7 +45,7 @@
                                     @Html.EditorFor(model => model.ItmDet[i].refdt, new { htmlAttributes = new { @class = "atextBoxFor", id = "refdt_" + i, maxlength = 10, @readonly = "readonly", onclick = "CheckBoxCheck(this," + i + ",'tblItmParty_Billdtl');" } })
                                 </td>
                                 <td>
-                                    @Html.EditorFor(model => model.ItmDet[i].refno, new { htmlAttributes = new { @class = "atextBoxFor", id = "refno_" + i, maxlength = 10, @readonly = "readonly", onclick = "CheckBoxCheck(this," + i + ",'tblItmParty_Billdtl');" } })
+                                    @Html.EditorFor(model => model.ItmDet[i].refno, new { htmlAttributes = new { @class = "atextBoxFor", id = "refno_" + i, maxlength = 10, @readonly = "readonly", onclick = "openlinkentry('" + Model.ItmDet[i].autono + "');", style = "cursor:pointer;color:blue;" } })
                                 </td>
                                 <td>
                                     @Html.EditorFor(model => model.ItmDet[i].Design, new { htmlAttributes = new { @class = "atextBoxFor", id = "Design_" + i, maxlength = 10, @readonly = "readonly", onclick = "CheckBoxCheck(this," + i + ",'tblItmParty_Billdtl');" } })

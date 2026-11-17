@@ -305,6 +305,7 @@ namespace Improvar.Controllers
                                  disc = DR["scmdiscrate"].retDbl(),
                                  rate = DR["rate"].retDbl(),
                                  doctag = DR["doctag"].retStr(),
+                                 autono = DR["autono"].retStr(),
                              } into X
                              select new ItmDet()
                              {
@@ -319,6 +320,7 @@ namespace Improvar.Controllers
                                  rate = X.Key.rate.retDbl(),
                                  qnty = X.Key.doctag.retStr() == doctag ? X.Sum(Z => Z.Field<decimal>("qnty").retDbl()) : (X.Sum(Z => Z.Field<decimal>("qnty").retDbl()) * -1),
                                  amt = X.Key.doctag.retStr() == doctag ? X.Sum(Z => Z.Field<double>("amt").retDbl()) : (X.Sum(Z => Z.Field<double>("amt").retDbl()) * -1),
+                                 autono = X.Key.autono.retStr(),
                              }).OrderBy(A => A.Design).OrderBy(A => A.refdt).OrderBy(A => A.refno).ToList();
 
                 VE.T_qnty = VE.ItmDet.Sum(a => a.qnty).retDbl();
@@ -1269,5 +1271,50 @@ namespace Improvar.Controllers
         //    }
 
         //}
+        public ActionResult POPUPSCREEN1(string autono)
+        {
+            try
+            {
+                ImprovarDB DB = new ImprovarDB(Cn.GetConnectionString(), CommVar.CurSchema(UNQSNO));
+
+                string chk_loccd = DB.T_CNTRL_HDR.Find(autono).LOCCD;
+                if (CommVar.Loccd(UNQSNO) != chk_loccd)
+                {
+                    return Content("0");
+                }
+                var DOCD = DB.T_CNTRL_HDR.Find(autono);
+                var Doctp = DB.M_DOCTYPE.Find(DOCD.DOCCD);
+                var DCD = DB.M_DTYPE.Find(Doctp.DOCTYPE);
+                string BackupDOCD = DCD.DCD;
+                string autoEntryWork = "N";
+                if (DCD.MENU_PROGCALL == null)
+                {
+                    return Content("null");
+                }
+                else
+                {
+                    string url = Cn.CreateMenuUrl(DCD.MENU_PROGCALL, DCD.DCD, DCD.MENU_PARA) + "&searchValue=" + autono + "&ThirdParty=yes~" + Doctp.DOCCD + "~" + Doctp.DOCNM.Replace("&", "$$$$$$$$") + "~" + Doctp.PRO + "~" + autoEntryWork;
+                    return Content(url);
+                }
+
+                //if (DCD.MENU_PROGCALL == null)
+                //{
+                //    return Content("null");
+                //}
+                //else
+                //{
+                //    string sql = "select * from appl_menu where MENU_PROGCALL='" + DCD.MENU_PROGCALL + "' and MENU_PARA='" + DCD.MENU_PARA + "' and MENU_DOCCD='" + DCD.DCD + "'";
+                //    DataTable tbl = masterHelp.SQLquery(sql);
+                //    string MyURL = tbl.Rows[0]["MENU_PROGCALL"].ToString() + "/" + tbl.Rows[0]["MENU_PROGCALL"].ToString() + "?op=V" + "&Id=" + Cn.Encrypt_URL(tbl.Rows[0]["MENU_ID"].ToString()) + "&Index=" + Cn.Encrypt_URL(tbl.Rows[0]["MENU_INDEX"].ToString()) + "&PId=" + Cn.Encrypt_URL(tbl.Rows[0]["MENU_ID"].ToString() + "~" + tbl.Rows[0]["MENU_INDEX"].ToString() + "~" + tbl.Rows[0]["MENU_PROGCALL"].ToString()) + "&DC=" + Cn.Encrypt_URL(tbl.Rows[0]["MENU_DOCCD"].ToString()) + "&MP=" + Cn.Encrypt_URL(tbl.Rows[0]["MENU_PARA"].ToString() + "~" + tbl.Rows[0]["MENU_DATE_OPTION"].ToString() + "~" + tbl.Rows[0]["MENU_TYPE"].ToString()) + "&searchValue=" + autono + "&ThirdParty=yes~" + Doctp.DOCCD + "~" + Doctp.DOCNM.Replace("&", "$$$$$$$$") + "~" + Doctp.PRO + "~" + autoEntryWork;
+                //    return Content(MyURL);
+                //}
+            }
+            catch (Exception ex)
+            {
+                Cn.SaveException(ex, "");
+                return Content(ex.Message);
+            }
+        }
+
     }
 }

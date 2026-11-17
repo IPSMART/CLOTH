@@ -280,7 +280,15 @@ namespace Improvar.Controllers
                                     str += "from " + CommVar.CurSchema(UNQSNO) + ".t_batchdtl a, " + CommVar.CurSchema(UNQSNO) + ".t_cntrl_hdr b, user_appl c, " + CommVar.CurSchema(UNQSNO) + ".T_TXN d, " + CommVar.FinSchema(UNQSNO) + ".m_subleg e, ";
                                     str += "" + CommVar.CurSchema(UNQSNO) + ".m_doctype f, " + CommVar.CurSchema(UNQSNO) + ".T_TXN_LINKNO g, " + CommVar.CurSchema(UNQSNO) + ".t_cntrl_hdr h ";
                                     str += "where a.autono = b.autono and a.ordautono = '" + sl.AUTONO + "' and b.usr_id = c.user_id(+) and b.autono = d.autono(+) ";
-                                    str += "and d.slcd = e.slcd(+) and b.doccd = f.doccd(+) and f.doctype in ('SPSLP') and a.autono = g.linkautono(+) and g.autono = h.autono(+)"; 
+                                    str += "and d.slcd = e.slcd(+) and b.doccd = f.doccd(+) and f.doctype in ('SPSLP') and a.autono = g.linkautono(+) and g.autono = h.autono(+)";
+                                    str += " union all ";
+                                    str += " select distinct '' blno,CAST(NULL AS DATE) bldt,b.doccd, b.docno, b.docdt, b.autono, ";
+                                    str += " b.usr_id sb_madeby_id, c.user_name sb_madeby_name, b.usr_entdt sb_madeby_dt,e.slnm,e.pin ";
+                                    str += " from " + CommVar.CurSchema(UNQSNO) + ".t_batchdtl a, " + CommVar.CurSchema(UNQSNO) + ".t_cntrl_hdr b, user_appl c, " + CommVar.CurSchema(UNQSNO) + ".T_TXN d," + CommVar.FinSchema(UNQSNO) + ".m_subleg e," + CommVar.CurSchema(UNQSNO) + ".m_doctype f ";
+                                    str += " where a.autono = b.autono and a.ordautono = '" + sl.AUTONO + "' and b.usr_id = c.user_id(+) and b.autono=d.autono(+) and d.slcd=e.slcd(+) and b.doccd=f.doccd(+)  and f.doctype not in ('SPSLP')  ";
+                                    str += " and b.autono not in (select distinct autono from " + CommVar.CurSchema(UNQSNO) + ".T_TXN_LINKNO )  ";
+                                    str += " order by docdt  ";
+
                                     DataTable dtbl = Master_Help.SQLquery(str);
 
                                     VE.TSORDDTL_SEARCHPANEL = (from DataRow dr1 in dtbl.Rows
@@ -296,7 +304,7 @@ namespace Improvar.Controllers
                                                                    SLNM = dr1["slnm"].retStr() + " [" + dr1["pin"].retStr() + "]",
                                                                    BILLNO = dr1["BLNO"].retStr() == "" ? "": dr1["BLNO"].retStr(),
                                                                    BILLDT = dr1["BLDT"].retStr() == "" ? "" : dr1["BLDT"].retStr().Substring(0,10)
-                                                               }).OrderBy(s => s.AUTONO).ToList();
+                                                               }).ToList();
                                 }
 
 

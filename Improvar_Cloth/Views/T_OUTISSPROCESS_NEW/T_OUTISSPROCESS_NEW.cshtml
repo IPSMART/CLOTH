@@ -36,6 +36,8 @@
     $(document).ready(function () {
         if ("@Model.DefaultAction" == "V" || "@Model.DefaultAction" == "D") {
             modeView();
+            $(".Help_image_button_gridORDDOCNO").hide();
+
         }
         else if ("@Model.DefaultAction" == "E") {
             Checked_Disable('_T_OUTISSPROCESS_Programme_GRID');

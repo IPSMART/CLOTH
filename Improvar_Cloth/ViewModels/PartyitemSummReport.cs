@@ -136,5 +136,7 @@ public class ItmDet
     public double ramt { get; set; }
     public string itrem { get; set; }
     public double disc { get; set; }
+    public string autono { get; set; }
+
 }
 
