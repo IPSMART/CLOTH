@@ -2,6 +2,8 @@
 @{
     ViewBag.Title = "BarCode History";
     Layout = "~/Views/Shared/_ReportLayout.cshtml";
+    string PageControllerName = "Rep_Bar_History";
+
 }
 @*<script src="~/Scripts/jquery.min.js" type="text/javascript"></script>
     <link rel="stylesheet" href="~/Content/bootstrap-select.css" />
@@ -396,6 +398,35 @@
                 $("body span h1").remove(); $("#msgbody_error style").remove();
             }
         });
+    }
+</script>
+<script>
+    function openlinkentry(autono) {
+        $.ajax({
+            type: 'post',
+            url: "@Url.Action("POPUPSCREEN1", PageControllerName)",
+            beforesend: $("#WaitingMode").show(),
+        data: {
+            autono: autono
+        },
+        success: function (result) {
+            $("#WaitingMode").hide();
+            if (result == "null") {
+                msgWarning("Menu Parameter or Menu Progcall not found in M_DTYPE! Contact to Admin ");
+            }
+            else if (result == "0") {
+                msgWarning("This Document can't open in this location !!");
+            }
+            else {
+                window.open("../" + result);
+            }
+        },
+        error: function (XMLHttpRequest, textStatus, errorThrown) {
+            $("#WaitingMode").hide();
+            msgError(XMLHttpRequest.responseText);
+            $("body span h1").remove(); $("#msgbody_error style").remove();
+        }
+    });
     }
 </script>
 @using (Html.BeginForm("Rep_Bar_History", "Rep_Bar_History", FormMethod.Post, new { enctype = "multipart/form-data" }))

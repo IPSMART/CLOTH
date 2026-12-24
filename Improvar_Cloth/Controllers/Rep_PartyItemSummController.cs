@@ -375,6 +375,8 @@ namespace Improvar.Controllers
                 {
                     txntag = "'PB','PR','PD','PC'";
                 }
+                saletag = "'PB'";
+                rettag = "'PR'";
             }
             else
             {

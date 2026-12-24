@@ -73,7 +73,7 @@
                                                 @Html.TextBoxFor(model => Model.BARCODEHISTORY[i].DOCDT, new { id = "D_DOCDT_" + i, @class = " atextBoxFor ", @TabIndex = -1, @readonly = "readonly" })
                                             </td>
                                             <td class="">
-                                                @Html.TextBoxFor(model => Model.BARCODEHISTORY[i].DOCNO, new { id = "D_DOCNO_" + i, @class = " atextBoxFor ", @TabIndex = -1, @readonly = "readonly" })
+                                                @Html.TextBoxFor(model => Model.BARCODEHISTORY[i].DOCNO, new { id = "D_DOCNO_" + i, @class = " atextBoxFor ", @TabIndex = -1, @readonly = "readonly", onclick = "openlinkentry('" + Model.BARCODEHISTORY[i].AUTONO + "');", style = "cursor:pointer;color:blue;" })
                                             </td>
                                             <td class="">
                                                 @Html.TextBoxFor(model => Model.BARCODEHISTORY[i].PREFNO, new { id = "D_PREFNO_" + i, @class = " atextBoxFor ", @TabIndex = -1, @readonly = "readonly" })

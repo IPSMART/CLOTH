@@ -1177,6 +1177,47 @@
     }
     }
 </script>
+<script>
+    function Edit_SLCDRATE()
+    {
+        debugger;
+        $(".addslcdrate input").attr("readonly", false);
+
+        $("#edit_SLCDRATE").hide();
+        $("#update_SLCDRATE").show();
+        $("#cancel_SLCDRATE").show();
+        $("#update_SLCDRATE").prop("disabled", false);
+    }
+
+    function Cancel_SLCDRATE()
+    {
+        location.reload();
+    }
+    function Update_SLCDRATE()
+    {
+        debugger;
+        $.ajax({
+            type: 'post',
+            beforesend: $("#WaitingMode").show(),
+            url: "@Url.Action("Update_SLCDRATE", PageControllerName)",
+            data: $('form').serialize(),
+            success: function (result) {
+                $("#WaitingMode").hide();
+                if (result == "1") {
+                    msgSuccess1("Update Successfully !");
+                }
+                else {
+                    msgWarning(result);
+                }
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                $("#WaitingMode").hide();
+                msgError(XMLHttpRequest.responseText);
+                $("body span h1").remove(); $("#msgbody_error style").remove();
+            }
+        });
+    }
+</script>
 @using (Html.BeginForm("M_FinProduct", "M_FinProduct", FormMethod.Post, new {id = "form", enctype = "multipart/form-data" }))
 {
                 if (Model.DefaultView == true)
@@ -1933,6 +1974,16 @@
                             @Html.Partial("_M_FinProduct_SLCD")
                         </div>
                     </div>
+                    @if (Model.DefaultAction == "V" && Model.Edit == "E")
+                    {
+                        <div class="row">
+                            <div class="col-md-1" style="width:auto;">
+                                <input type="button" class="btn btn-info" style="margin-top: 2px;padding: 2px 7px 1px 7px;" name="Update Rate" id="edit_SLCDRATE" value="Update Rate" title="Click to Update Rate button for edit Order no" onclick="Edit_SLCDRATE()" />
+                                <input type="button" class="btn btn-success" style="margin-top: 2px;padding: 2px 7px 1px 7px;display:none" name="update" id="update_SLCDRATE" value="Update" title="Click to Update Rate" disabled onclick="Update_SLCDRATE()" />
+                                <input type="button" class="btn btn-danger" style="margin-top: 2px;padding: 2px 7px 1px 7px;display:none" name="cancel" id="cancel_SLCDRATE" value="Cancel" title="Click to Cancel" onclick="Cancel_SLCDRATE()" />
+                            </div>
+                        </div>
+                    }
                 </div>
                 <div id="Documents" class="tab-pane fade" style="margin-top: 10px;margin-left: 11px;">
                     <div class="row" style="margin-top: 11px;width:fit-content;height:auto;background-color:#c4b9b9">

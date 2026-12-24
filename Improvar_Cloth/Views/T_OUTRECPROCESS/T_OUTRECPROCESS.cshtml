@@ -1686,7 +1686,29 @@
             }
     }
 </script>
-
+<script>
+    function UnfilteredBill(){
+        debugger;
+        $.ajax({
+            type: 'post',
+            beforesend: $("#WaitingMode").show(),
+            url: "@Url.Action("RemoveFilterValue", PageControllerName )",
+            data: $('form').serialize(),
+            success: function (result) {
+                var crntLocation = document.location.href;
+                crntLocation = updateQueryStringParameter(crntLocation, "Nindex", result);
+                crntLocation = updateQueryStringParameter(crntLocation, "searchValue", "");
+                window.history.pushState({}, "", crntLocation);
+            msgSuccess1("Unfiltered Successfully");
+        },
+        error: function (XMLHttpRequest, textStatus, errorThrown) {
+            $("#WaitingMode").hide();
+            msgError(XMLHttpRequest.responseText);
+            $("body span h1").remove(); $("#msgbody_error style").remove();
+        }
+    });
+    }
+</script>
 
 @using (Html.BeginForm())
 {
@@ -1796,6 +1818,17 @@
                                     {
                             <div class="col-md-3">
                                 <input type="button" class="btn btn-primary" style="margin-top: 2px;padding: 2px 7px 1px 7px;" id="Print_Barcode" value="Print Barcode" title="Click to Print Barcode" onclick="Barcodeprinting()" />
+                            </div>
+                        }
+                        @if (Model.DefaultAction == "V")
+                        {
+                            <div class="col-md-1" style="width:auto;">
+                                <div class="editor-label" style="margin-top: 0px;">
+                                    @if (TempData[Model.MENU_PARA + "FILTERVAL_T_OUTRECPROCESS"].retStr() != "")
+                                    {
+                                        <input type="button" onclick="UnfilteredBill()" class="btn btn-sm btn-danger" value="Unfiltered [@TempData[Model.MENU_PARA + "FILTERVAL_T_OUTRECPROCESS"].retStr()]" id="Unfilteredbtn" style="padding: 1px 5px 2px 5px;margin-top: 3px;" />
+                                    }
+                                </div>
                             </div>
                         }
                     </div>

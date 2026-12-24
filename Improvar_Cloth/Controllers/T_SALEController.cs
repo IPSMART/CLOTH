@@ -125,23 +125,53 @@ namespace Improvar.Controllers
                     {
                         string[] XYZ = VE.DocumentType.Select(i => i.value).ToArray();
 
+                        //if (CommVar.ClientCode(UNQSNO) == "DIWH")
+                        //{
+                        //    VE.IndexKey = (from p in DB.T_TXN
+                        //                   join q in DB.T_CNTRL_HDR on p.AUTONO equals (q.AUTONO)
+                        //                   orderby p.DOCCD, p.DOCNO, p.DOCDT
+                        //                   where XYZ.Contains(p.DOCCD) && q.LOCCD == LOC && q.COMPCD == COM && q.YR_CD == YR1
+                        //                   select new IndexKey() { Navikey = p.AUTONO }).ToList();
+                        //}
+                        //else
+                        //{
+                        //    VE.IndexKey = (from p in DB.T_TXN
+                        //                   join q in DB.T_CNTRL_HDR on p.AUTONO equals (q.AUTONO)
+                        //                   orderby p.DOCDT, p.DOCNO
+                        //                   where XYZ.Contains(p.DOCCD) && q.LOCCD == LOC && q.COMPCD == COM && q.YR_CD == YR1
+                        //                   select new IndexKey() { Navikey = p.AUTONO }).ToList();
+                        //}
+
+                        string FILTERVAL = TempData[VE.MENU_PARA + "FILTERVAL_T_SALE"].retStr();
+                        TempData.Keep();
+                        string scm = CommVar.SaleSchema(UNQSNO);
+                        string scmf = CommVar.FinSchema(UNQSNO);
+                        string sql = "";
+                        sql += "select p.AUTONO from " + scm + ".T_TXN p," + scm + ".T_CNTRL_HDR q," + scmf + ".m_subleg r where p.AUTONO = q.AUTONO and p.SLCD=r.SLCD(+) and ";
+                        sql += "p.DOCCD in (" + XYZ.retSqlfromStrarray() + ") and q.LOCCD = '" + LOC + "' and q.COMPCD = '" + COM + "'  ";
+                        sql += "and q.YR_CD = '" + YR1 + "' ";
+                        if (FILTERVAL.retStr() != "") sql += "and (r.slcd like '%" + FILTERVAL.retStr() + "%' or upper(r.slnm) like '%" + FILTERVAL.retStr().ToUpper() + "%') ";
                         if (CommVar.ClientCode(UNQSNO) == "DIWH")
                         {
-                            VE.IndexKey = (from p in DB.T_TXN
-                                           join q in DB.T_CNTRL_HDR on p.AUTONO equals (q.AUTONO)
-                                           orderby p.DOCCD, p.DOCNO, p.DOCDT
-                                           where XYZ.Contains(p.DOCCD) && q.LOCCD == LOC && q.COMPCD == COM && q.YR_CD == YR1
-                                           select new IndexKey() { Navikey = p.AUTONO }).ToList();
+                            sql += "order by p.DOCCD, p.DOCNO,p.DOCDT ";
                         }
                         else
                         {
-                            VE.IndexKey = (from p in DB.T_TXN
-                                           join q in DB.T_CNTRL_HDR on p.AUTONO equals (q.AUTONO)
-                                           orderby p.DOCDT, p.DOCNO
-                                           where XYZ.Contains(p.DOCCD) && q.LOCCD == LOC && q.COMPCD == COM && q.YR_CD == YR1
-                                           select new IndexKey() { Navikey = p.AUTONO }).ToList();
+                            sql += "order by p.DOCDT, p.DOCNO ";
                         }
-
+                        DataTable MDT = masterHelp.SQLquery(sql);
+                        if (MDT != null)
+                        {
+                            VE.IndexKey = (from DataRow dr in MDT.Rows
+                                           select new IndexKey()
+                                           {
+                                               Navikey = dr["autono"].ToString()
+                                           }).ToList();
+                        }
+                        else
+                        {
+                            VE.IndexKey = new List<IndexKey>();
+                        }
                         //if ((VE.MENU_PARA == "SB" || VE.MENU_PARA == "SBDIR") && op != "A" && searchValue != "")
                         //{
                         //    var chk_autono = VE.IndexKey.Where(a => a.Navikey == searchValue).ToList();
@@ -1465,6 +1495,13 @@ namespace Improvar.Controllers
                 DocumentType = Cn.DOCTYPE1(VE.DOC_CODE);
                 string doccd = DocumentType.Select(i => i.value).ToArray().retSqlfromStrarray();
                 VE.SHOWBLTYPE = dropDownHelp.DropDownBLTYPE().Count > 0 ? "Y" : "N";
+
+                if (SRC_SLCD.retStr() != "")
+                {
+                    TempData[VE.MENU_PARA + "FILTERVAL_T_SALE"] = SRC_SLCD;
+                }
+                if (TempData[VE.MENU_PARA + "FILTERVAL_T_SALE"].retStr() != "") SRC_SLCD = TempData[VE.MENU_PARA + "FILTERVAL_T_SALE"].retStr(); TempData.Keep();
+
                 string sql = "";
 
                 sql = "select distinct a.autono, b.docno, to_char(b.docdt,'dd/mm/yyyy') docdt, b.doccd, a.slcd, c.slnm, c.district, nvl(a.blamt,0) blamt,a.PREFDT,a.PREFno,e.bltype,e.DOCREM,nvl(b.cancel,'N')cancel,b.doconlyno,b.docdt dt,g.docno issdocno,to_char(g.docdt,'dd/mm/yyyy') issdocdt, ";
@@ -8313,6 +8350,49 @@ namespace Improvar.Controllers
                 }
             }
 
+        }
+        public ActionResult RemoveFilterValue()
+        {
+            TransactionSaleEntry VE = new TransactionSaleEntry();
+            Cn.getQueryString(VE);
+            TempData[VE.MENU_PARA + "FILTERVAL_T_SALE"] = "";
+
+            List<DocumentType> DocumentType = new List<DocumentType>();
+            DocumentType = Cn.DOCTYPE1(VE.DOC_CODE);
+            string[] XYZ = DocumentType.Select(i => i.value).ToArray();
+            string LOC = CommVar.Loccd(UNQSNO);
+            string COM = CommVar.Compcd(UNQSNO);
+            string YR1 = CommVar.YearCode(UNQSNO);
+
+            string scm = CommVar.SaleSchema(UNQSNO);
+            string scmf = CommVar.FinSchema(UNQSNO);
+            string sql = "";
+            sql += "select p.AUTONO from " + scm + ".T_TXN p," + scm + ".T_CNTRL_HDR q," + scmf + ".m_subleg r where p.AUTONO = q.AUTONO and p.SLCD=r.SLCD(+) and ";
+            sql += "p.DOCCD in (" + XYZ.retSqlfromStrarray() + ") and q.LOCCD = '" + LOC + "' and q.COMPCD = '" + COM + "'  ";
+            sql += "and q.YR_CD = '" + YR1 + "' ";
+            if (CommVar.ClientCode(UNQSNO) == "DIWH")
+            {
+                sql += "order by p.DOCCD, p.DOCNO,p.DOCDT ";
+            }
+            else
+            {
+                sql += "order by p.DOCDT, p.DOCNO ";
+            }
+            DataTable MDT = masterHelp.SQLquery(sql);
+            if (MDT != null)
+            {
+                VE.IndexKey = (from DataRow dr in MDT.Rows
+                               select new IndexKey()
+                               {
+                                   Navikey = dr["autono"].ToString()
+                               }).ToList();
+            }
+            else
+            {
+                VE.IndexKey = new List<IndexKey>();
+            }
+            string IndexKey = (VE.IndexKey.Count - 1).retStr();
+            return Content(IndexKey);
         }
     }
 }

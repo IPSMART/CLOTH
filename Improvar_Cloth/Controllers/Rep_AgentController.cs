@@ -495,7 +495,7 @@ namespace Improvar.Controllers
 
                                                chkPayamt = g.Sum(dr =>
                                                    (((dr["trcd"].retStr() == "BV" || dr["trcd"].retStr() == "C") && dr["adjtype"].retStr() == "") ||
-                                                   (dr["trcd"].retStr() == "" && dr["adjtype"].retStr() == "ADV"))
+                                                   (dr["trcd"].retStr() == "C" && dr["adjtype"].retStr() == "ADV"))
                                                    ? ((dr["drcr"].retStr() == dr["linkcd"].retStr())
                                                        ? dr["adjamt"].retDbl()
                                                        : dr["adjamt"].retDbl() * -1)

@@ -129,10 +129,10 @@ namespace Improvar.Controllers
 
                         string sql1 = " select distinct a.SLNO,a.AUTONO,a.BARNO,b.DOCNO,f.docno tchdocno ,b.DOCDT,b.PREFNO,c.DOCNM,b.SLCD,d.SLNM,d.DISTRICT, " + Environment.NewLine;
                         sql1 += "a.STKDRCR,a.QNTY,a.NOS,a.RATE,a.DISCTYPE,A.DISCRATE,nvl(f.cancel,'N')cancel,a.ITREM, k.COLRNM, j.itcd, l.styleno, j.COLRCD, k.colrcd,l.itnm,l.UOMCD, " + Environment.NewLine;
-                        sql1 += "a.GOCD,e.GONM,f.LOCCD,g.LOCNM,decode(f.loccd, '" + CommVar.Loccd(UNQSNO) + "', e.GONM, g.LOCNM) LOCANM,f.doccd,h.rtdebcd,i.rtdebnm,a.SCMDISCTYPE,A.SCMDISCRATE,m.DOCREM " + Environment.NewLine;
+                        sql1 += "a.GOCD,e.GONM,f.LOCCD,g.LOCNM,decode(f.loccd, '" + CommVar.Loccd(UNQSNO) + "', e.GONM, g.LOCNM) LOCANM,f.doccd,h.rtdebcd,i.rtdebnm,a.SCMDISCTYPE,A.SCMDISCRATE,nvl(o.DOCREM,m.DOCREM)DOCREM " + Environment.NewLine;
                         sql1 += "from " + scm + ".t_batchdtl a, " + scm + ".t_txn b, " + scm + ".m_doctype c, ";
-                        sql1 += "" + scmf + ".m_subleg d, " + scmf + ".m_godown e, " + scm + ".t_cntrl_hdr f, " + scmf + ".m_loca g," + scm + ".t_txnmemo h," + scmf + ".M_RETDEB i, " + scm + ".t_batchmst j, " + scm + ".M_COLOR k, " + scm + ".M_SITEM l, " + scm + ".T_TXNOTH m " + Environment.NewLine;
-                        sql1 += "where a.AUTONO = b.AUTONO(+) and b.DOCCD = c.DOCCD(+) and b.SLCD = d.SLCD(+) and a.GOCD = e.GOCD(+) and b.autono = h.autono(+) and h.rtdebcd = i.rtdebcd(+) and a.barno = j.barno(+) and j.COLRCD = k.colrcd(+) and j.itcd = l.itcd(+) and  b.AUTONO = m.AUTONO(+) and" + Environment.NewLine;
+                        sql1 += "" + scmf + ".m_subleg d, " + scmf + ".m_godown e, " + scm + ".t_cntrl_hdr f, " + scmf + ".m_loca g," + scm + ".t_txnmemo h," + scmf + ".M_RETDEB i, " + scm + ".t_batchmst j, " + scm + ".M_COLOR k, " + scm + ".M_SITEM l, " + scm + ".T_TXNOTH m, " + scm + ".t_txn_linkno n, " + scm + ".T_TXNOTH o " + Environment.NewLine;
+                        sql1 += "where a.AUTONO = b.AUTONO(+) and b.DOCCD = c.DOCCD(+) and b.SLCD = d.SLCD(+) and a.GOCD = e.GOCD(+) and b.autono = h.autono(+) and h.rtdebcd = i.rtdebcd(+) and a.barno = j.barno(+) and j.COLRCD = k.colrcd(+) and j.itcd = l.itcd(+) and  b.AUTONO = m.AUTONO(+) and a.autono=n.autono(+) and n.linkautono=o.autono(+) and n.issautono is null  and" + Environment.NewLine;
                         sql1 += "f.COMPCD = '" + CommVar.Compcd(UNQSNO) + "' and " + Environment.NewLine;
                         sql1 += "a.AUTONO = f.AUTONO(+) and f.LOCCD = g.LOCCD(+) and f.compcd = g.compcd(+) and (A.STKDRCR in ('D','C') or b.doctag in ('PI')) and upper(a.BARNO) = '" + barno.ToUpper() + "' " + Environment.NewLine;
                         if (VE.MergeLoc == false) sql1 += "and f.loccd = '" + CommVar.Loccd(UNQSNO) + "' " + Environment.NewLine;
@@ -713,6 +713,39 @@ namespace Improvar.Controllers
                     Cn.SaveException(ex, "");
                     return Content(ex.Message + ex.InnerException);
                 }
+            }
+        }
+        public ActionResult POPUPSCREEN1(string autono)
+        {
+            try
+            {
+                ImprovarDB DB = new ImprovarDB(Cn.GetConnectionString(), CommVar.CurSchema(UNQSNO));
+
+                string chk_loccd = DB.T_CNTRL_HDR.Find(autono).LOCCD;
+                if (CommVar.Loccd(UNQSNO) != chk_loccd)
+                {
+                    return Content("0");
+                }
+                var DOCD = DB.T_CNTRL_HDR.Find(autono);
+                var Doctp = DB.M_DOCTYPE.Find(DOCD.DOCCD);
+                var DCD = DB.M_DTYPE.Find(Doctp.DOCTYPE);
+                string BackupDOCD = DCD.DCD;
+                string autoEntryWork = "N";
+                if (DCD.MENU_PROGCALL == null)
+                {
+                    return Content("null");
+                }
+                else
+                {
+                    string url = Cn.CreateMenuUrl(DCD.MENU_PROGCALL, DCD.DCD, DCD.MENU_PARA) + "&searchValue=" + autono + "&ThirdParty=yes~" + Doctp.DOCCD + "~" + Doctp.DOCNM.Replace("&", "$$$$$$$$") + "~" + Doctp.PRO + "~" + autoEntryWork;
+                    return Content(url);
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                Cn.SaveException(ex, "");
+                return Content(ex.Message);
             }
         }
     }

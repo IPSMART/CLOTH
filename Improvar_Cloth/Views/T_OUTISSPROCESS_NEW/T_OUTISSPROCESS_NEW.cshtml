@@ -2737,7 +2737,7 @@
     {
         debugger;
         $(".addorddocno input").attr("readonly", false);
-        //$(".Help_image_button_gridORDDOCNO").show();
+        $(".Help_image_button_gridORDDOCNO").show();
 
         $("#edit_ORDDOCNO").hide();
         $("#update_ORDDOCNO").show();
@@ -2790,6 +2790,29 @@
         return false;
     }
 
+</script>
+<script>
+    function UnfilteredBill(){
+        debugger;
+        $.ajax({
+            type: 'post',
+            beforesend: $("#WaitingMode").show(),
+            url: "@Url.Action("RemoveFilterValue", PageControllerName )",
+            data: $('form').serialize(),
+            success: function (result) {
+                var crntLocation = document.location.href;
+                crntLocation = updateQueryStringParameter(crntLocation, "Nindex", result);
+                crntLocation = updateQueryStringParameter(crntLocation, "searchValue", "");
+                window.history.pushState({}, "", crntLocation);
+            msgSuccess1("Unfiltered Successfully");
+        },
+        error: function (XMLHttpRequest, textStatus, errorThrown) {
+            $("#WaitingMode").hide();
+            msgError(XMLHttpRequest.responseText);
+            $("body span h1").remove(); $("#msgbody_error style").remove();
+        }
+    });
+    }
 </script>
 @using (Html.BeginForm())
 {
@@ -2910,6 +2933,17 @@
                             @Html.EditorFor(model => model.JOBNM, new { htmlAttributes = new { @class = "form-control", id = "JOBNM", maxlength = 45, @title = "Only for View", @placeholder = "Job Name", @readonly = "readonly", tabindex = "-1" } })
                         </div>
                     </div>
+                    @if (Model.DefaultAction == "V")
+                    {
+                        <div class="col-md-1" style="width:auto;">
+                            <div class="editor-label" style="margin-top: 0px;">
+                                @if (TempData[Model.MENU_PARA + "FILTERVAL_T_OUTISSPROCESS_NEW"].retStr() != "")
+                                {
+                                    <input type="button" onclick="UnfilteredBill()" class="btn btn-sm btn-danger" value="Unfiltered [@TempData[Model.MENU_PARA + "FILTERVAL_T_OUTISSPROCESS_NEW"].retStr()]" id="Unfilteredbtn" style="padding: 1px 5px 2px 5px;margin-top: 3px;" />
+                                }
+                            </div>
+                        </div>
+                    }
                 </div>
                 <div class="row">
                     <div class="col-md-5">

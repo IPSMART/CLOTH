@@ -126,12 +126,36 @@ namespace Improvar.Controllers
                     {
                         string[] XYZ = VE.DocumentType.Select(i => i.value).ToArray();
 
-                        VE.IndexKey = (from p in DB.T_TXN
-                                       join q in DB.T_CNTRL_HDR on p.AUTONO equals (q.AUTONO)
-                                       //join s in DB.T_PROGMAST on p.AUTONO equals (s.AUTONO)
-                                       orderby p.DOCDT, p.DOCNO
-                                       where XYZ.Contains(p.DOCCD) && q.LOCCD == LOC && q.COMPCD == COM && q.YR_CD == YR1
-                                       select new IndexKey() { Navikey = p.AUTONO }).ToList();
+                        //VE.IndexKey = (from p in DB.T_TXN
+                        //               join q in DB.T_CNTRL_HDR on p.AUTONO equals (q.AUTONO)
+                        //               //join s in DB.T_PROGMAST on p.AUTONO equals (s.AUTONO)
+                        //               orderby p.DOCDT, p.DOCNO
+                        //               where XYZ.Contains(p.DOCCD) && q.LOCCD == LOC && q.COMPCD == COM && q.YR_CD == YR1
+                        //               select new IndexKey() { Navikey = p.AUTONO }).ToList();
+                        string FILTERVAL = TempData[VE.MENU_PARA + "FILTERVAL_T_OUTISSPROCESS_NEW"].retStr();
+                        TempData.Keep();
+                        string scm = CommVar.SaleSchema(UNQSNO);
+                        string scmf = CommVar.FinSchema(UNQSNO);
+                        string sql = "";
+                        sql += "select p.AUTONO from " + scm + ".T_TXN p," + scm + ".T_CNTRL_HDR q," + scmf + ".m_subleg r where p.AUTONO = q.AUTONO and p.SLCD=r.SLCD(+) and ";
+                        sql += "p.DOCCD in (" + XYZ.retSqlfromStrarray() + ") and q.LOCCD = '" + LOC + "' and q.COMPCD = '" + COM + "'  ";
+                        sql += "and q.YR_CD = '" + YR1 + "' ";
+                        if (FILTERVAL.retStr() != "") sql += "and (r.slcd like '%" + FILTERVAL.retStr() + "%' or upper(r.slnm) like '%" + FILTERVAL.retStr().ToUpper() + "%') ";
+                        sql += "order by p.DOCDT, p.DOCNO ";
+                        DataTable MDT = masterHelp.SQLquery(sql);
+                        if (MDT != null)
+                        {
+                            VE.IndexKey = (from DataRow dr in MDT.Rows
+                                           select new IndexKey()
+                                           {
+                                               Navikey = dr["autono"].ToString()
+                                           }).ToList();
+                        }
+                        else
+                        {
+                            VE.IndexKey = new List<IndexKey>();
+                        }
+
                         if (searchValue != "") { Nindex = VE.IndexKey.FindIndex(r => r.Navikey.Equals(searchValue)); }
                         if (op == "E" || op == "D" || op == "V")
                         {
@@ -868,6 +892,13 @@ namespace Improvar.Controllers
                 List<DocumentType> DocumentType = new List<DocumentType>();
                 DocumentType = Cn.DOCTYPE1(VE.DOC_CODE);
                 string doccd = DocumentType.Select(i => i.value).ToArray().retSqlfromStrarray();
+
+                if (SRC_SLCD.retStr() != "")
+                {
+                    TempData[VE.MENU_PARA + "FILTERVAL_T_OUTISSPROCESS_NEW"] = SRC_SLCD;
+                }
+                if (TempData[VE.MENU_PARA + "FILTERVAL_T_OUTISSPROCESS_NEW"].retStr() != "") SRC_SLCD = TempData[VE.MENU_PARA + "FILTERVAL_T_OUTISSPROCESS_NEW"].retStr(); TempData.Keep();
+
                 string sql = "";
 
                 sql = "select a.autono, b.docno, to_char(b.docdt,'dd/mm/yyyy') docdt, b.doccd, a.slcd, c.slnm, c.district,c.gstno,a.jobcd,d.jobnm,e.AUTONO,e.ITCD,e.ITREMARK,e.QNTY,e.ORDAUTONO,f.ITCD,f.ITNM,f.STYLENO,g.PREFNO, nvl(a.blamt,0) blamt, nvl(b.cancel,'N')cancel,b.docdt tchdocdt ";
@@ -4548,21 +4579,152 @@ j in DB.T_BATCHDTL on i.AUTONO equals (j.AUTONO)
                             maxslnoMI = tempTBATCHDTL.Select(a => a.SLNO).Max();
                             maxtxnslnoMI = tempTBATCHDTL.Select(a => a.TXNSLNO).Max();
                         }
+
                         List<TBATCHDTL> TBATCHDTL = new List<TBATCHDTL>();
-                        for (int i = 0; i < 5; i++)
+
+                        #region
+                        string LOC = CommVar.Loccd(UNQSNO);
+                        string COM = CommVar.Compcd(UNQSNO);
+                        string YR1 = CommVar.YearCode(UNQSNO);
+                        string Scm = CommVar.CurSchema(UNQSNO);
+                        string scmf = CommVar.FinSchema(UNQSNO);
+                        string str1 = "";
+                        str1 += "select i.SLNO,i.TXNSLNO,k.ITGRPCD,n.ITGRPNM,n.BARGENTYPE,i.MTRLJOBCD,o.MTRLJOBNM,o.MTBARCODE,k.ITCD,k.ITNM,k.UOMCD,k.STYLENO,i.PARTCD,p.PARTNM,p.PRTBARCODE,i.STKTYPE,q.STKNAME,i.BARNO, ";
+                        str1 += "j.COLRCD,m.COLRNM,m.CLRBARCODE,j.SIZECD,l.SIZENM,l.SZBARCODE,i.SHADE,i.QNTY,i.NOS,i.RATE,i.DISCRATE,i.DISCTYPE,i.TDDISCRATE,i.TDDISCTYPE,i.SCMDISCTYPE,i.SCMDISCRATE,i.HSNCODE,i.BALENO,j.PDESIGN,j.OURDESIGN,i.FLAGMTR,i.LOCABIN,i.BALEYR ";
+                        str1 += ",n.SALGLCD,n.PURGLCD,n.SALRETGLCD,n.PURRETGLCD,i.itrem,i.RECPROGSLNO,k.NEGSTOCK,i.cutlength ";
+                        str1 += "from " + Scm + ".T_BATCHDTL i, " + Scm + ".T_BATCHMST j, " + Scm + ".M_SITEM k, " + Scm + ".M_SIZE l, " + Scm + ".M_COLOR m, ";
+                        str1 += Scm + ".M_GROUP n," + Scm + ".M_MTRLJOBMST o," + Scm + ".M_PARTS p," + Scm + ".M_STKTYPE q ";
+                        str1 += "where i.BARNO = j.BARNO(+) and j.ITCD = k.ITCD(+) and j.SIZECD = l.SIZECD(+) and j.COLRCD = m.COLRCD(+) and k.ITGRPCD=n.ITGRPCD(+) ";
+                        str1 += "and i.MTRLJOBCD=o.MTRLJOBCD(+) and i.PARTCD=p.PARTCD(+) and i.STKTYPE=q.STKTYPE(+) ";
+                        str1 += "and i.AUTONO||i.RECPROGSLNO in ";
+                        str1 += "(select a.autoslno from (select a.autono||a.slno autoslno,row_number() over( order by A.autono desc, a.slno desc) as rn ";
+                        str1 += "from " + Scm + ".t_progmast a," + Scm + ".t_cntrl_hdr b where a.autono=b.autono(+) and a.itcd='" + query.ITCD + "' and a.barno='" + query.BARNO + "' and b.compcd='" + COM + "' and b.loccd='" + LOC + "' and b.yr_cd='" + YR1 + "' and b.doccd='" + VE.T_TXN.DOCCD + "' and a.slcd='" + VE.T_TXN.SLCD + "' and a.jobcd='" + VE.T_TXN.JOBCD + "'";
+                        str1 += ")a where rn=1) ";
+                        str1 += "order by i.SLNO ";
+                        DataTable tbl = masterHelp.SQLquery(str1);
+                        DataTable stock = new DataTable();
+
+                        TBATCHDTL = (from DataRow dr in tbl.Rows
+                                     select new TBATCHDTL()
+                                     {
+                                         SLNO = dr["SLNO"].retShort(),
+                                         TXNSLNO = dr["TXNSLNO"].retShort(),
+                                         ITGRPCD = dr["ITGRPCD"].retStr(),
+                                         ITGRPNM = dr["ITGRPNM"].retStr(),
+                                         MTRLJOBCD = dr["MTRLJOBCD"].retStr(),
+                                         MTRLJOBNM = dr["MTRLJOBNM"].retStr(),
+                                         MTBARCODE = dr["MTBARCODE"].retStr(),
+                                         ITCD = dr["ITCD"].retStr(),
+                                         ITSTYLE = dr["STYLENO"].retStr() + "" + dr["ITNM"].retStr(),
+                                         UOM = dr["UOMCD"].retStr(),
+                                         STYLENO = dr["STYLENO"].retStr(),
+                                         PARTCD = dr["PARTCD"].retStr(),
+                                         PARTNM = dr["PARTNM"].retStr(),
+                                         PRTBARCODE = dr["PRTBARCODE"].retStr(),
+                                         COLRCD = dr["COLRCD"].retStr(),
+                                         COLRNM = dr["COLRNM"].retStr(),
+                                         CLRBARCODE = dr["CLRBARCODE"].retStr(),
+                                         SIZECD = dr["SIZECD"].retStr(),
+                                         SIZENM = dr["SIZENM"].retStr(),
+                                         SZBARCODE = dr["SZBARCODE"].retStr(),
+                                         SHADE = dr["SHADE"].retStr(),
+                                         //QNTY = dr["QNTY"].retDbl(),
+                                         //NOS = dr["NOS"].retDbl(),
+                                         RATE = dr["RATE"].retDbl(),
+                                         DISCRATE = dr["DISCRATE"].retDbl(),
+                                         DISCTYPE = dr["DISCTYPE"].retStr(),
+                                         DISCTYPE_DESC = dr["DISCTYPE"].retStr() == "P" ? "%" : dr["DISCTYPE"].retStr() == "N" ? "Nos" : dr["DISCTYPE"].retStr() == "Q" ? "Qnty" : "Fixed",
+                                         TDDISCRATE = dr["TDDISCRATE"].retDbl(),
+                                         TDDISCTYPE_DESC = dr["TDDISCTYPE"].retStr() == "P" ? "%" : dr["TDDISCTYPE"].retStr() == "N" ? "Nos" : dr["TDDISCTYPE"].retStr() == "Q" ? "Qnty" : "Fixed",
+                                         TDDISCTYPE = dr["TDDISCTYPE"].retStr(),
+                                         SCMDISCTYPE_DESC = dr["SCMDISCTYPE"].retStr() == "P" ? "%" : dr["SCMDISCTYPE"].retStr() == "N" ? "Nos" : dr["SCMDISCTYPE"].retStr() == "Q" ? "Qnty" : "Fixed",
+                                         SCMDISCTYPE = dr["SCMDISCTYPE"].retStr(),
+                                         SCMDISCRATE = dr["SCMDISCRATE"].retDbl(),
+                                         STKTYPE = dr["STKTYPE"].retStr(),
+                                         STKNAME = dr["STKNAME"].retStr(),
+                                         BARNO = dr["BARNO"].retStr(),
+                                         HSNCODE = dr["HSNCODE"].retStr(),
+                                         BALENO = dr["BALENO"].retStr(),
+                                         PDESIGN = dr["PDESIGN"].retStr(),
+                                         OURDESIGN = dr["OURDESIGN"].retStr(),
+                                         FLAGMTR = dr["FLAGMTR"].retDbl(),
+                                         LOCABIN = dr["LOCABIN"].retStr(),
+                                         BALEYR = dr["BALEYR"].retStr(),
+                                         BARGENTYPE = dr["BARGENTYPE"].retStr(),
+                                         ITREM = dr["itrem"].retStr(),
+                                         RECPROGSLNO = dr["RECPROGSLNO"].retShort(),
+                                         ParentSerialNo = dr["RECPROGSLNO"].retShort(),
+                                         //GLCD = VE.MENU_PARA == "SBPCK" ? dr["SALGLCD"].retStr() : VE.MENU_PARA == "SB" ? dr["SALGLCD"].retStr() : VE.MENU_PARA == "SBDIR" ? dr["SALGLCD"].retStr() : VE.MENU_PARA == "SR" ? dr["SALRETGLCD"].retStr() : VE.MENU_PARA == "SBCM" ? dr["SALGLCD"].retStr() : VE.MENU_PARA == "SBCMR" ? dr["SALGLCD"].retStr() : VE.MENU_PARA == "SBEXP" ? dr["SALGLCD"].retStr() : VE.MENU_PARA == "PI" ? "" : VE.MENU_PARA == "PB" ? dr["PURGLCD"].retStr() : VE.MENU_PARA == "PR" ? dr["PURRETGLCD"].retStr() : "",
+                                         NEGSTOCK = dr["NEGSTOCK"].retStr(),
+                                         //CUTLENGTH = dr["cutlength"].retDbl(),
+                                     }).OrderBy(s => s.SLNO).ToList();
+                        #endregion
+                        if (TBATCHDTL == null || TBATCHDTL.Count == 0)
                         {
-                            maxslnoMI++;
-                            maxtxnslnoMI++;
-                            TBATCHDTL ReadyPopUp = new TBATCHDTL();
-                            ReadyPopUp.ParentSerialNo = ParentSerialNo;
-                            ReadyPopUp.SLNO = Convert.ToInt16(maxslnoMI);
-                            ReadyPopUp.TXNSLNO = Convert.ToInt16(maxtxnslnoMI);
-                            ReadyPopUp.RECPROGSLNO = query.SLNO;
-                            ReadyPopUp.RECPROGITSTYLE = query.ITNM;
-                            ReadyPopUp.RECPROGITCD = query.ITCD;
-                            ReadyPopUp.SAMPLE = query.CheckedSample == true ? "Y" : "N";
-                            TBATCHDTL.Add(ReadyPopUp);
+                            for (int i = 0; i < 5; i++)
+                            {
+                                maxslnoMI++;
+                                maxtxnslnoMI++;
+                                TBATCHDTL ReadyPopUp = new TBATCHDTL();
+                                ReadyPopUp.ParentSerialNo = ParentSerialNo;
+                                ReadyPopUp.SLNO = Convert.ToInt16(maxslnoMI);
+                                ReadyPopUp.TXNSLNO = Convert.ToInt16(maxtxnslnoMI);
+                                ReadyPopUp.RECPROGSLNO = query.SLNO;
+                                ReadyPopUp.RECPROGITSTYLE = query.ITNM;
+                                ReadyPopUp.RECPROGITCD = query.ITCD;
+                                ReadyPopUp.SAMPLE = query.CheckedSample == true ? "Y" : "N";
+                                TBATCHDTL.Add(ReadyPopUp);
+                            }
                         }
+                        else
+                        {
+                            string BARNO = (from a in TBATCHDTL select a.BARNO).Distinct().ToArray().retSqlfromStrarray();
+                            string ITCD = (from a in TBATCHDTL select a.ITCD).Distinct().ToArray().retSqlfromStrarray();
+                            string MTRLJOBCD = (from a in TBATCHDTL select a.MTRLJOBCD).Distinct().ToArray().retSqlfromStrarray();
+                            string ITGRPCD = (from a in TBATCHDTL select a.ITGRPCD).Distinct().ToArray().retSqlfromStrarray();
+                            DataTable allprodgrpgstper_data = salesfunc.GetStock(VE.T_TXN.DOCDT.retStr().Remove(10), VE.T_TXN.GOCD.retSqlformat(), BARNO.retStr(), ITCD.retStr(), MTRLJOBCD, VE.T_TXN.AUTONO.retSqlformat(), ITGRPCD, "", VE.T_TXNOTH.PRCCD.retStr(), VE.T_TXNOTH.TAXGRPCD.retStr());
+
+                            for (int i = 0; i < TBATCHDTL.Count; i++)
+                            {
+                                maxslnoMI++;
+                                maxtxnslnoMI++;
+                                TBATCHDTL[i].ParentSerialNo = ParentSerialNo;
+                                TBATCHDTL[i].SLNO = Convert.ToInt16(maxslnoMI);
+                                TBATCHDTL[i].TXNSLNO = Convert.ToInt16(maxtxnslnoMI);
+                                TBATCHDTL[i].RECPROGSLNO = query.SLNO;
+
+                                var DATA = allprodgrpgstper_data.Select("barno = '" + TBATCHDTL[i].BARNO + "' and itcd= '" + TBATCHDTL[i].ITCD + "' and itgrpcd = '" + TBATCHDTL[i].ITGRPCD + "' and mtrljobcd = '" + TBATCHDTL[i].MTRLJOBCD + "'");
+                                if (DATA.Count() > 0)
+                                {
+                                    DataTable tax_data = DATA.CopyToDataTable();
+                                    if (tax_data != null && tax_data.Rows.Count > 0)
+                                    {
+                                        TBATCHDTL[i].BALSTOCK = tax_data.Rows[0]["BALQNTY"].retDbl();
+
+                                        string PRODGRPGSTPER = tax_data.Rows[0]["PRODGRPGSTPER"].retStr();
+                                        if (PRODGRPGSTPER != "")
+                                        {
+                                            string ALL_GSTPER = salesfunc.retGstPer(PRODGRPGSTPER, TBATCHDTL[i].RATE.retDbl());
+                                            string GSTPER = "";
+                                            if (ALL_GSTPER.retStr() != "")
+                                            {
+                                                var gst = ALL_GSTPER.Split(',').ToList();
+                                                GSTPER = (from a in gst select a.retDbl()).Sum().retStr();
+                                            }
+                                            TBATCHDTL[i].PRODGRPGSTPER = PRODGRPGSTPER;
+                                            TBATCHDTL[i].ALL_GSTPER = ALL_GSTPER;
+                                            TBATCHDTL[i].GSTPER = GSTPER.retDbl();
+                                        }
+
+                                    }
+                                }
+                                else
+                                {
+                                    TBATCHDTL[i].BALSTOCK = 0;
+                                }
+                            }
+                        }
+
                         VE.TBATCHDTL = TBATCHDTL;
                         var javaScriptSerializer = new System.Web.Script.Serialization.JavaScriptSerializer();
                         string JR = javaScriptSerializer.Serialize(VE.TBATCHDTL);
@@ -4737,6 +4899,41 @@ j in DB.T_BATCHDTL on i.AUTONO equals (j.AUTONO)
             }
 
         }
+        public ActionResult RemoveFilterValue()
+        {
+            TransactionSaleEntry VE = new TransactionSaleEntry();
+            Cn.getQueryString(VE);
+            TempData[VE.MENU_PARA + "FILTERVAL_T_OUTISSPROCESS_NEW"] = "";
 
+            List<DocumentType> DocumentType = new List<DocumentType>();
+            DocumentType = Cn.DOCTYPE1(VE.DOC_CODE);
+            string[] XYZ = DocumentType.Select(i => i.value).ToArray();
+            string LOC = CommVar.Loccd(UNQSNO);
+            string COM = CommVar.Compcd(UNQSNO);
+            string YR1 = CommVar.YearCode(UNQSNO);
+
+            string scm = CommVar.SaleSchema(UNQSNO);
+            string scmf = CommVar.FinSchema(UNQSNO);
+            string sql = "";
+            sql += "select p.AUTONO from " + scm + ".T_TXN p," + scm + ".T_CNTRL_HDR q," + scmf + ".m_subleg r where p.AUTONO = q.AUTONO and p.SLCD=r.SLCD(+) and ";
+            sql += "p.DOCCD in (" + XYZ.retSqlfromStrarray() + ") and q.LOCCD = '" + LOC + "' and q.COMPCD = '" + COM + "'  ";
+            sql += "and q.YR_CD = '" + YR1 + "' ";
+            sql += "order by p.DOCDT, p.DOCNO ";
+            DataTable MDT = masterHelp.SQLquery(sql);
+            if (MDT != null)
+            {
+                VE.IndexKey = (from DataRow dr in MDT.Rows
+                               select new IndexKey()
+                               {
+                                   Navikey = dr["autono"].ToString()
+                               }).ToList();
+            }
+            else
+            {
+                VE.IndexKey = new List<IndexKey>();
+            }
+            string IndexKey = (VE.IndexKey.Count - 1).retStr();
+            return Content(IndexKey);
+        }
     }
 }

@@ -51,7 +51,7 @@
                                 <td class="grid_td">
                                     @Html.TextBoxFor(model => Model.MSITEMSLCD[i].SLNM, new { id = "SLNM_" + i, maxlength = 40, @title = "Only For Display", @readonly = "readonly", @class = " atextBoxFor ", @TabIndex = -1 })
                                 </td>
-                                <td class="grid_td">
+                                <td class="addslcdrate grid_td">
                                     @Html.TextBoxFor(model => Model.MSITEMSLCD[i].JOBRT, new { id = "JOBRT_" + i, maxlength = 12, @class = " atextBoxFor ", @style = "text-align: right;", @onkeypress = "return numericOnly(this,2);", })
                                 </td>
                                 <td class="grid_td">
